@@ -2,6 +2,8 @@
 import express from "express";
 import dotenv from "dotenv";
 import { GoogleGenAI } from "@google/genai";
+import { ChatGoogleGenerativeAI } from "@langchain/google-genai"
+import { ChatGroq } from "@langchain/groq"
 
 dotenv.config();
 
@@ -11,17 +13,9 @@ app.use(express.json());
 const PORT = process.env.PORT || 3000;
 
 // Check API key
-if (!process.env.GEMINI_API_KEY) {
-    throw new Error("GEMINI_API_KEY is missing in .env file");
-}
-
-
-
-
-
-
-
-
+// if (!process.env.GEMINI_API_KEY) {
+//     throw new Error("GEMINI_API_KEY is missing in .env file");
+// }
 
 
 
@@ -97,9 +91,33 @@ if (!process.env.GEMINI_API_KEY) {
 
 // LangChain API 
 
+const llm = new ChatGroq({
+    model: "openai/gpt-oss-120b",
+    temperature: 1.2,
+    maxTokena: 1000,
+    maxRetries: 2,
+    // other params...
+})
 
+app.post("/ai", async (req, res) => {
 
+    const {input} = req.body;
+    const response = await llm.invoke([
+        {
+            role: "system",
+            content: "You are Jarvis, a helpful AI assistant. Answer clearly, accurately, and politely, If you don't know the answer, dont give me incorrect answers."
+        },
+        {
+            role:"human",
+            content: input
+        }
+    ]);
 
+    return res.status(200).json({
+        success: true,
+        ai: response.content ?? ""
+    });
+})
 
 
 
