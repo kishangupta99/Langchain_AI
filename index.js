@@ -145,7 +145,16 @@ const callLLM = async(state)=>{
     const response = await llm.invoke([
         {
             role: "system",
-            content: "You are Jarvis, a helpful AI assistant. Answer clearly, accurately, and politely, If you don't know the answer, then call relevant tool."
+            content: `You are Jarvis AI assistant.
+
+Use conversation memory first.
+
+Only use tools when the answer requires external real-time information like:
+weather, news, web search, stock prices etc.
+
+Do NOT call tools for simple conversation,
+memory-based questions, greetings,
+or personal context.`
         },
         ...state.messages
     ]);
@@ -182,12 +191,17 @@ app.post("/ai", async (req, res) => {
 
     const {input} = req.body;
     
-    const response = await graph.invoke({messages:[
+    const response = await graph.invoke(
+        {messages:[
         {
             role:"user",
             content: input
         }
-    ]}); 
+    ]}, 
+    {
+        configurable:{thread_id:"level4-thread"}
+    }
+    ); 
     console.log(response);
 
     return res.status(200).json({
